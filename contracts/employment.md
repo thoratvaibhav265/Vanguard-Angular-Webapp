@@ -2,7 +2,7 @@
 
 BFF prefix: /api/v1/households/:householdId.
 
-Investor and Spouse can edit either member's entries in their household. PATCH in any income category accepts an optional `ownerId` to assign the entry to another member of the same household. Omitting the field preserves the current owner. An invalid destination returns a field error. POST assigns the entry to the caller. Only the current owner can delete the entry.
+Investor and Spouse can add and edit entries for either person in their household. POST and PATCH accept an optional `ownerId` to choose the owner. Omitting it on POST assigns the entry to the caller. Omitting it on PATCH preserves the current owner. An invalid destination returns a field error. Only the current owner can delete the entry.
 
 - GET /income-and-taxes returns `{ businessDate, groups }`. Each group has `ownerId`, `name`, `role`, `canAdd`, and `entries`. Each entry has `id`, `ownerId`, `amount`, `dateAdded`, and `canEdit`.
 - POST /employment-incomes requires `{ amount, dateAdded, startDate, endDate }` and returns 201 with the entry.

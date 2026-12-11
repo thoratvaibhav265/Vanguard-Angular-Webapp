@@ -79,8 +79,8 @@ export class IncomeSectionComponent implements OnChanges, OnDestroy {
     const actor = this.actor;
     this.dialog = {
       title: (entry ? 'Edit ' : 'Add ') + this.title.toLowerCase(),
-      person: group.name,
-      ownerOptions: entry ? workspace.groups : undefined,
+      ownerId: group.ownerId,
+      ownerOptions: workspace.groups,
       businessDate: workspace.businessDate,
       hasEmployerName: this.hasEmployerName,
       hasBenefitDates: this.hasBenefitDates,

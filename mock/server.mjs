@@ -8,7 +8,7 @@ function isCalendarDate(value) {
   return Number.isFinite(date.getTime()) && date.toISOString().slice(0, 10) === value;
 }
 
-export function createMock({ timeZone = process.env.BUSINESS_TIME_ZONE || 'Asia/Kolkata' } = {}) {
+export function createMock({ timeZone = process.env.BUSINESS_TIME_ZONE || 'Asia/Kolkata', initialEntries } = {}) {
   const members = [
     { id: 'investor', name: 'Alex Morgan', role: 'Investor' },
     { id: 'spouse', name: 'Jordan Morgan', role: 'Spouse' }
@@ -33,6 +33,12 @@ export function createMock({ timeZone = process.env.BUSINESS_TIME_ZONE || 'Asia/
   const collections = new Map([
     ['employment-incomes', employment], ['other-incomes', other], ['social-security-incomes', socialSecurity]
   ]);
+  if (initialEntries) {
+    for (const [resource, collection] of collections) {
+      collection.clear();
+      for (const entry of initialEntries[resource]) collection.set(entry.id, { ...entry });
+    }
+  }
 
   return createServer(async (req, res) => {
     const send = (status, body) => {
@@ -43,7 +49,7 @@ export function createMock({ timeZone = process.env.BUSINESS_TIME_ZONE || 'Asia/
     const entries = collections.get(match?.[1]);
     if (!entries) return send(404, { message: 'Household or route not found.' });
     const actorId = req.headers['x-actor-id'];
-    if (!members.some(member => member.id === actorId)) return send(401, { message: 'Select a demo household member.' });
+    if (!members.some(member => member.id === actorId)) return send(401, { message: 'Select a demo profile.' });
     const id = match[2];
     if (req.method === 'GET' && !id) return send(200, { actorId, members, entries: [...entries.values()] });
     const creating = req.method === 'POST' && !id;
@@ -75,8 +81,7 @@ export function createMock({ timeZone = process.env.BUSINESS_TIME_ZONE || 'Asia/
 
     const hasBenefits = entries === socialSecurity;
     const [startField, endField] = hasBenefits ? ['benefitStartDate', 'benefitEndDate'] : ['startDate', 'endDate'];
-    const allowedFields = ['amount', 'dateAdded', startField, endField];
-    if (editing) allowedFields.push('ownerId');
+    const allowedFields = ['amount', 'dateAdded', 'ownerId', startField, endField];
     if (entries === employment) allowedFields.push('employerName');
     if (!body || typeof body !== 'object' || Array.isArray(body) ||
         !Object.keys(body).length || Object.keys(body).some(key => !allowedFields.includes(key))) {
@@ -96,7 +101,7 @@ export function createMock({ timeZone = process.env.BUSINESS_TIME_ZONE || 'Asia/
     }
     const ownerId = Object.hasOwn(body, 'ownerId') ? body.ownerId : entry?.ownerId ?? actorId;
     if (!members.some(member => member.id === ownerId)) {
-      fields.ownerId = 'Select a member of this household.';
+      fields.ownerId = 'Select Investor or Spouse.';
     }
     const saved = { id: id || randomUUID(), ownerId, amount, dateAdded };
     const merged = { ...entry, ...body };

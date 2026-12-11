@@ -53,6 +53,19 @@ async function checkIncomeResource(t, { incomes, read, seededId, seededDate, oth
   const benefitDates = hasBenefits ? { benefitStartDate: workspace.businessDate, benefitEndDate: '2040-01-01' } : undefined;
   const period = benefitDates ?? { startDate: workspace.businessDate, endDate: '2040-01-01' };
   const validEntry = { amount: '50', dateAdded: workspace.businessDate, ...period };
+  const unknownCreateOwner = await request(incomes, 'POST', { ...validEntry, ownerId: 'outside-household' });
+  assert.equal(unknownCreateOwner.status, 400);
+  assert.ok((await unknownCreateOwner.json()).fields.ownerId);
+  for (const actor of ['investor', 'spouse']) {
+    const selectedOwner = actor === 'investor' ? 'spouse' : 'investor';
+    const delegated = await request(incomes, 'POST', { ...validEntry, ownerId: selectedOwner }, actor);
+    assert.equal(delegated.status, 201);
+    const saved = await delegated.json();
+    assert.equal(saved.ownerId, selectedOwner);
+    const path = incomes + '/' + saved.id;
+    assert.equal((await request(path, 'DELETE', undefined, actor)).status, 403);
+    assert.equal((await request(path, 'DELETE', undefined, selectedOwner)).status, 204);
+  }
   const employment = incomes === '/employment-incomes';
   const employerName = 'Northstar Works';
   const invalidEmployer = await request(incomes, 'POST', {

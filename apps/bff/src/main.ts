@@ -46,15 +46,14 @@ class IncomeService {
     const keys = Object.keys(input);
     const hasBenefits = resource === IncomeResource.SocialSecurity;
     const dateFields = hasBenefits ? benefitDateFields : ['startDate', 'endDate'] as const;
-    const allowedFields = ['amount', 'dateAdded', ...dateFields];
-    if (id !== undefined) allowedFields.push('ownerId');
+    const allowedFields = ['amount', 'dateAdded', 'ownerId', ...dateFields];
     if (resource === IncomeResource.Employment) allowedFields.push('employerName');
     if (!keys.length || keys.some(key => !allowedFields.includes(key))) {
       throw new HttpException({ message: 'Provide supported income fields.' }, 400);
     }
     const fields: Record<string, string> = {};
     if (Object.hasOwn(input, 'ownerId') && (typeof input.ownerId !== 'string' || !input.ownerId.trim())) {
-      fields.ownerId = 'Select a household member.';
+      fields.ownerId = 'Select an income owner.';
     }
     if (Object.hasOwn(input, 'employerName') && typeof input.employerName !== 'string') {
       fields.employerName = 'Enter an employer name as text.';

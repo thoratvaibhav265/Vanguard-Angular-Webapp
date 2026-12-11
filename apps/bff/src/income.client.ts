@@ -47,7 +47,7 @@ export class SpringBootIncomeClient {
       headers.Authorization = caller.authorization;
     } else {
       if (caller.demoActor !== 'investor' && caller.demoActor !== 'spouse') {
-        throw new HttpException({ message: 'Select a demo household member.' }, 401);
+        throw new HttpException({ message: 'Select a demo profile.' }, 401);
       }
       headers['X-Actor-Id'] = caller.demoActor;
     }

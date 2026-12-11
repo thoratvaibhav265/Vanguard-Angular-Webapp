@@ -6,6 +6,7 @@ import { IncomeEntry, IncomeGroup, IncomeValues, requestError } from './income-a
 export interface IncomeDialogConfig {
   title: string;
   person?: string;
+  ownerId?: string;
   ownerOptions?: Pick<IncomeGroup, 'ownerId' | 'name'>[];
   businessDate?: string;
   hasBenefitDates?: boolean;
@@ -48,7 +49,7 @@ export class IncomeDialogComponent implements OnInit, AfterViewInit {
 
   ngOnInit() {
     this.form.setValue({
-      ownerId: this.config.entry?.ownerId ?? '',
+      ownerId: this.config.ownerId ?? '',
       employerName: this.config.entry?.employerName ?? '',
       amount: this.config.entry?.amount ?? '',
       startDate: this.config.entry?.[this.startField] ?? '',
@@ -92,7 +93,7 @@ export class IncomeDialogComponent implements OnInit, AfterViewInit {
       if (this.config.ownerOptions.some(member => member.ownerId === ownerId)) {
         values.ownerId = ownerId;
       } else {
-        this.fields.ownerId = 'Select a household member.';
+        this.fields.ownerId = 'Select an income owner.';
       }
     }
     if (this.config.hasEmployerName && (employerName.trim() || this.config.entry?.employerName)) {

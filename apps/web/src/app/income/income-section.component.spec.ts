@@ -7,7 +7,7 @@ import { IncomeSectionComponent } from './income-section.component';
 
 describe('IncomeSectionComponent save feedback', () => {
   const entry: IncomeEntry = {
-    id: 'test-income', ownerId: 'investor', amount: '100', dateAdded: '2026-12-11',
+    id: 'test-income', ownerId: 'spouse', amount: '100', dateAdded: '2026-12-11',
     startDate: '2026-12-11', endDate: '2026-12-12', canEdit: true
   };
   let fixture: ComponentFixture<IncomeSectionComponent>;
@@ -20,7 +20,10 @@ describe('IncomeSectionComponent save feedback', () => {
     api = jasmine.createSpyObj<IncomeApi>('IncomeApi', ['load', 'create']);
     api.load.and.returnValue(of({
       businessDate: entry.dateAdded,
-      groups: [{ ownerId: 'investor', name: 'Alex', role: 'Investor', canAdd: true, entries: [] }]
+      groups: [
+        { ownerId: 'investor', name: 'Alex', role: 'Investor', canAdd: true, entries: [] },
+        { ownerId: 'spouse', name: 'Jordan', role: 'Spouse', canAdd: false, entries: [] }
+      ]
     }));
     api.create.and.returnValue(reply);
     await TestBed.configureTestingModule({
@@ -36,6 +39,11 @@ describe('IncomeSectionComponent save feedback', () => {
     host = fixture.nativeElement;
     host.querySelector<HTMLButtonElement>('.add')!.click();
     fixture.detectChanges();
+    const owner = host.querySelector<HTMLSelectElement>('select[formControlName="ownerId"]')!;
+    expect(Array.from(owner.options, option => option.text)).toEqual(['Alex', 'Jordan']);
+    expect(owner.value).toBe('investor');
+    owner.value = 'spouse';
+    owner.dispatchEvent(new Event('change'));
     for (const [field, value] of Object.entries({
       amount: entry.amount, startDate: entry.startDate!, endDate: entry.endDate!
     })) {
@@ -50,7 +58,7 @@ describe('IncomeSectionComponent save feedback', () => {
   it('shows the spinner until the saved entry arrives, then opens the confirmation', () => {
     expect(host.querySelector('input[formControlName="dateAdded"]')).toBeNull();
     expect(api.create).toHaveBeenCalledWith('investor', 'employment-incomes', {
-      amount: entry.amount, dateAdded: entry.dateAdded, startDate: entry.startDate, endDate: entry.endDate
+      ownerId: 'spouse', amount: entry.amount, dateAdded: entry.dateAdded, startDate: entry.startDate, endDate: entry.endDate
     });
     expect(host.querySelector('.save-overlay')?.textContent).toContain('Saving income');
     expect(host.querySelector<HTMLButtonElement>('button[type="submit"]')?.disabled).toBeTrue();
@@ -62,6 +70,7 @@ describe('IncomeSectionComponent save feedback', () => {
 
     expect(host.querySelector('.save-overlay')).toBeNull();
     expect(host.querySelector('tbody')?.textContent).toContain(entry.amount);
+    expect(host.querySelector('tbody .member-name')?.textContent).toBe('Jordan');
     const confirmation = host.querySelector('dialog[open]')!;
     expect(confirmation.querySelector('h2')?.textContent).toBe('Saved successfully');
     confirmation.querySelector<HTMLButtonElement>('button')!.click();

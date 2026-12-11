@@ -11,7 +11,7 @@ npm install
 npm run dev
 ```
 
-Open http://127.0.0.1:4200. Use **View demo as** to switch between the Investor and Spouse. Either can edit household income. Each member adds and deletes their own entries. The mock stores updates in memory and resets when restarted.
+Open http://127.0.0.1:4200. Use **View demo as** to switch between the Investor and Spouse. Either can add or edit income for both people. Only the current owner can delete an entry. The mock stores updates in memory and resets when restarted.
 
 ```sh
 npm run build
