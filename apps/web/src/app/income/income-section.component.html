@@ -1,0 +1,72 @@
+  <section class="section" [attr.aria-labelledby]="resource + '-title'">
+    <div class="section-header">
+      <h2 [id]="resource + '-title'">{{ title }}</h2>
+    </div>
+    <p *ngIf="loading" class="state" role="status">Loading income…</p>
+    <div *ngIf="error" class="state">
+      <p class="error" role="alert">{{ error }}</p>
+      <button type="button" class="secondary" (click)="load()">Retry</button>
+    </div>
+    <div class="income-content" *ngIf="workspace as loaded">
+      <div class="table-wrap" *ngIf="hasEntries; else empty">
+        <table role="table" [attr.aria-labelledby]="resource + '-title'">
+          <colgroup>
+            <col [class.split-name]="hasEmployerName" class="name-column">
+            <col *ngIf="hasEmployerName" class="employer-column">
+            <col class="amount-column">
+            <col class="date-column" span="2">
+            <col class="actions-column" span="2">
+          </colgroup>
+          <thead role="rowgroup"><tr role="row">
+            <th role="columnheader" scope="col">Name</th>
+            <th *ngIf="hasEmployerName" role="columnheader" scope="col">Employer Name</th>
+            <th role="columnheader" scope="col">Amount</th>
+            <th role="columnheader" scope="col">{{ hasBenefitDates ? 'Benefit Start Date' : 'Start Date' }}</th>
+            <th role="columnheader" scope="col">{{ hasBenefitDates ? 'Benefit End Date' : 'End Date' }}</th>
+            <th role="columnheader" scope="col" class="actions" aria-label="Edit"></th>
+            <th role="columnheader" scope="col" class="actions" aria-label="Delete"></th>
+          </tr></thead>
+          <tbody role="rowgroup">
+            <ng-container *ngFor="let group of loaded.groups">
+            <tr *ngFor="let entry of group.entries" role="row">
+              <td role="cell" class="member-name">{{ group.name }}</td>
+              <td *ngIf="hasEmployerName" role="cell" class="employer-name">
+                <span class="mobile-label" aria-hidden="true">Employer Name</span>{{ entry.employerName || '—' }}
+              </td>
+              <td role="cell" class="amount"><span class="mobile-label" aria-hidden="true">Amount</span>{{ entry.amount }}</td>
+              <td role="cell">
+                <span class="mobile-label" aria-hidden="true">{{ hasBenefitDates ? 'Benefit Start Date' : 'Start Date' }}</span>
+                {{ (hasBenefitDates ? entry.benefitStartDate : entry.startDate) ?? '—' }}
+              </td>
+              <td role="cell">
+                <span class="mobile-label" aria-hidden="true">{{ hasBenefitDates ? 'Benefit End Date' : 'End Date' }}</span>
+                {{ (hasBenefitDates ? entry.benefitEndDate : entry.endDate) ?? '—' }}
+              </td>
+              <td role="cell" class="actions edit-action" [class.read-only]="!entry.canEdit">
+                <button *ngIf="entry.canEdit" type="button" class="text-button" (click)="edit(group, entry)"
+                  [attr.aria-label]="'Edit income of ' + entry.amount + ' dated ' + entry.dateAdded">Edit</button>
+              </td>
+              <td role="cell" class="actions delete-action" [class.read-only]="!group.canAdd">
+                <button *ngIf="group.canAdd" type="button" class="text-button delete" (click)="confirmDelete(group, entry)"
+                  [attr.aria-label]="'Delete income of ' + entry.amount + ' dated ' + entry.dateAdded"
+                  title="Delete income">
+                  <span class="trash-icon" aria-hidden="true"></span>
+                </button>
+              </td>
+            </tr>
+            </ng-container>
+          </tbody>
+        </table>
+      </div>
+      <ng-template #empty><p class="muted">No {{ title.toLowerCase() }} entries.</p></ng-template>
+      <button *ngIf="ownGroup as group" type="button" class="add" (click)="edit(group)">
+        <span aria-hidden="true">+</span> Add {{ title.toLowerCase() }}
+      </button>
+    </div>
+  </section>
+  <p class="status" role="status">{{ status }}</p>
+<app-income-dialog *ngIf="dialog as activeDialog" [config]="activeDialog"
+  (dismissed)="dialog = undefined" (saved)="onSaved($event)" (removed)="onRemoved()">
+</app-income-dialog>
+<app-income-dialog *ngIf="saveConfirmed" [config]="saveConfirmation" (dismissed)="saveConfirmed = false">
+</app-income-dialog>

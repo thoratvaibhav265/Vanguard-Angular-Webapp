@@ -1,0 +1,20 @@
+<header class="topbar">
+  <div class="topbar-inner">
+    <span class="brand"><span aria-hidden="true" class="mark">V</span> Vanguard</span>
+    <label class="actor">View demo as
+      <select #actorSelect [value]="actor" (change)="actor = actorSelect.value === 'spouse' ? 'spouse' : 'investor'">
+        <option value="investor">Investor</option>
+        <option value="spouse">Spouse</option>
+      </select>
+    </label>
+  </div>
+</header>
+<main>
+  <h1>Vanguard income Webapp</h1>
+  <div class="income-sections">
+    <app-employment-income [actor]="actor"></app-employment-income>
+    <app-social-security-income [actor]="actor"></app-social-security-income>
+    <app-other-income [actor]="actor"></app-other-income>
+    <app-taxes></app-taxes>
+  </div>
+</main>

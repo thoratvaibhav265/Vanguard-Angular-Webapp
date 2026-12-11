@@ -1,0 +1,71 @@
+<dialog #dialog (cancel)="cancel($event)" aria-labelledby="dialog-title"
+  [attr.aria-describedby]="config.notice ? 'dialog-notice' : null">
+  <form [formGroup]="form" (ngSubmit)="submit()" [attr.aria-busy]="pending" novalidate>
+    <h2 id="dialog-title">{{ config.title }}</h2>
+    <p *ngIf="config.notice" id="dialog-notice">{{ config.notice }}</p>
+    <p class="muted" *ngIf="config.remove && config.entry">
+      Delete the income of {{ config.entry.amount }} for {{ config.person }} dated {{ config.entry.dateAdded }}?
+    </p>
+    <p class="muted" *ngIf="config.remove && config.hasBenefitDates && config.entry">
+      Benefit period {{ config.entry.benefitStartDate }} to {{ config.entry.benefitEndDate }}
+    </p>
+    <fieldset *ngIf="config.save" [disabled]="pending">
+      <label class="field" *ngIf="config.ownerOptions as members; else fixedOwner">
+        <span>Household member</span>
+        <select formControlName="ownerId" (change)="clearError('ownerId')"
+          [attr.aria-invalid]="!!fields.ownerId" aria-describedby="owner-error">
+          <option *ngFor="let member of members" [value]="member.ownerId">{{ member.name }}</option>
+        </select>
+      </label>
+      <p *ngIf="config.ownerOptions" class="error" id="owner-error">{{ fields.ownerId }}</p>
+      <ng-template #fixedOwner><div class="field">
+        <span>Household member</span>
+        <strong>{{ config.person }}</strong>
+      </div></ng-template>
+      <ng-container *ngIf="config.hasEmployerName">
+        <label class="field">
+          <span>Employer Name</span>
+          <input type="text" formControlName="employerName" (input)="clearError('employerName')"
+            [attr.aria-invalid]="!!fields.employerName" aria-describedby="employer-name-error">
+        </label>
+        <p class="error" id="employer-name-error">{{ fields.employerName }}</p>
+      </ng-container>
+      <label class="field">
+        <span>Amount</span>
+        <input formControlName="amount" inputmode="decimal" (input)="clearError('amount')"
+          [attr.aria-invalid]="!!fields.amount" aria-describedby="amount-error" autofocus>
+      </label>
+      <p class="error" id="amount-error">{{ fields.amount }}</p>
+      <label class="field">
+        <span>{{ config.hasBenefitDates ? 'Benefit Start Date' : 'Start Date' }}</span>
+        <input type="date" formControlName="startDate" (input)="clearError(startField)"
+          [attr.min]="config.businessDate"
+          [attr.aria-invalid]="!!fields[startField]" aria-describedby="start-date-error" required>
+      </label>
+      <p class="error" id="start-date-error">{{ fields[startField] }}</p>
+      <label class="field">
+        <span>{{ config.hasBenefitDates ? 'Benefit End Date' : 'End Date' }}</span>
+        <input type="date" formControlName="endDate" (input)="clearError(endField)"
+          [attr.min]="form.controls.startDate.value || null"
+          [attr.aria-invalid]="!!fields[endField]" aria-describedby="end-date-error" required>
+      </label>
+      <p class="error" id="end-date-error">{{ fields[endField] }}</p>
+    </fieldset>
+    <p *ngIf="error" class="error" role="alert">{{ error }}</p>
+    <div class="dialog-actions">
+      <button type="button" class="secondary" (click)="cancel()" [disabled]="pending">
+        {{ config.notice ? 'Close' : 'Cancel' }}
+      </button>
+      <button *ngIf="config.save || config.remove" type="submit" [disabled]="pending"
+        [class.save-button]="config.save" [class.danger]="config.remove">
+        {{ pending ? 'Working…' : config.remove ? 'Delete income' : 'Save income' }}
+      </button>
+    </div>
+  </form>
+  <div *ngIf="pending && config.save" class="save-overlay" role="status">
+    <div class="save-indicator">
+      <span class="save-spinner" aria-hidden="true"></span>
+      <span>Saving income…</span>
+    </div>
+  </div>
+</dialog>

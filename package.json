@@ -1,0 +1,46 @@
+{
+  "name": "wealth-management",
+  "private": true,
+  "scripts": {
+    "dev": "concurrently -k -n mock,bff,web \"npm:mock\" \"npm:bff\" \"npm:web\"",
+    "mock": "node mock/server.mjs",
+    "bff": "npm run build:bff && node dist/bff/main.js",
+    "web": "ng serve --host 127.0.0.1",
+    "build:bff": "tsc -p apps/bff/tsconfig.json",
+    "build:web": "ng build",
+    "build": "npm run build:bff && npm run build:web",
+    "test": "npm run build:bff && node --test checks/employment.test.mjs",
+    "test:web": "ng test --watch=false --browsers=ChromeHeadless"
+  },
+  "dependencies": {
+    "@angular/animations": "15.2.10",
+    "@angular/common": "15.2.10",
+    "@angular/compiler": "15.2.10",
+    "@angular/core": "15.2.10",
+    "@angular/forms": "15.2.10",
+    "@angular/platform-browser": "15.2.10",
+    "@angular/platform-browser-dynamic": "15.2.10",
+    "@angular/router": "15.2.10",
+    "@nestjs/common": "10.4.15",
+    "@nestjs/core": "10.4.15",
+    "@nestjs/platform-express": "10.4.15",
+    "reflect-metadata": "0.2.2",
+    "rxjs": "7.8.2",
+    "zone.js": "0.12.0"
+  },
+  "devDependencies": {
+    "@angular-devkit/build-angular": "15.2.11",
+    "@angular/cli": "15.2.11",
+    "@angular/compiler-cli": "15.2.10",
+    "@types/jasmine": "4.3.6",
+    "@types/node": "18.19.87",
+    "concurrently": "8.2.2",
+    "jasmine-core": "4.6.1",
+    "karma": "6.4.4",
+    "karma-chrome-launcher": "3.2.0",
+    "karma-coverage": "2.2.1",
+    "karma-jasmine": "5.1.0",
+    "karma-jasmine-html-reporter": "2.1.0",
+    "typescript": "4.9.5"
+  }
+}

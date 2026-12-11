@@ -1,0 +1,9 @@
+<section class="section" aria-labelledby="taxes-title">
+  <div class="section-header">
+    <h2 id="taxes-title">Taxes</h2>
+    <button type="button" class="secondary tax-notice-button" aria-haspopup="dialog" (click)="noticeOpen = true">
+      View Tax Notice
+    </button>
+  </div>
+</section>
+<app-income-dialog *ngIf="noticeOpen" [config]="taxNotice" (dismissed)="noticeOpen = false"></app-income-dialog>
